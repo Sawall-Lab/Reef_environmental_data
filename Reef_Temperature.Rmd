@@ -1,20 +1,38 @@
-## Temperature reef
+---
+title: "Reef Temperature"
+author: "Yvonne Sawall"
+date: "`r Sys.Date()`"
+output: html_document
+---
 
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+
+# Load required packages
 library(tidyr)
 library(ggplot2)
 library(dplyr)
 library(lubridate)
 
-setwd("~/Documents/BIOS/0_Projects/12_ENCORE/Environmental_parameters/Processing_2025/Temperature")
+# Set working directory (change accordingly)
+setwd("/Users/yvonnesawall/Documents/BIOS/0_Projects/Reef_environmental_data/Temperature/")
+```
 
+## Overview
 
-# Import clean HOBO temperature data
-# File name = "HOBO_site_startDate_endDate" (e.g., "HOBO_HR_20240621_20250230")
-# one header row and 2 columns
-# column 1: "DateTime", 
-# column 2: "S/N_....", - serial number of the HOBO logger (e.g., "S/N_2700945")
+Describe the purpose of this R markdown file.
 
-# Read and process all CSV files from the "Temperature_reef" folder
+### Filename conventions:
+
+Import clean HOBO temperature data - What means clean?
+- File name = "HOBO_site_startDate_endDate" (e.g., "HOBO_HR_20240621_20250230")
+- one header row and 2 columns
+- column 1: "DateTime", 
+- column 2: "S/N_....", - serial number of the HOBO logger (e.g., "S/N_2700945")
+
+## Read and Combine Data Files
+
+```{r data_input}
 combined_temperature <- lapply(list.files("Temperature", pattern = "\\.csv$", full.names = TRUE), function(file) {
   df <- read.csv(file)
   
@@ -27,25 +45,31 @@ combined_temperature <- lapply(list.files("Temperature", pattern = "\\.csv$", fu
   return(df)
 }) %>% bind_rows() %>%
   select(-any_of(c("X", "X.1")))  # Drop extra columns if existing 
+```
 
+## Modify column names
 
-
+```{r data_clean}
 # Convert DateTime column from character to POSIXct
 combined_temperature$DateTime <- as.POSIXct(combined_temperature$DateTime, format = "%m/%d/%y %H:%M", tz = "UTC")
 
 # check data set an remove rows with NAs
-str(combined_temperature)
+glimpse(combined_temperature)
 
 any(is.na(combined_temperature$DateTime))
 sum(is.na(combined_temperature$DateTime))
-combined_temperature[is.na(combined_temperature$DateTime), ]
+
+## Assess dataframe for NA values
+# combined_temperature[is.na(combined_temperature$DateTime), ]
 
 combined_temperature <- combined_temperature[!is.na(combined_temperature$DateTime), ]
+```
 
+## Data Visualizations
 
-### plot ------------
-library(ggplot2)
+You can also embed plots, for example:
 
+```{r temp_plots, echo=FALSE}
 ggplot(combined_temperature, aes(x = DateTime, y = Temp)) +
   geom_point(size = 0.3) + 
   facet_wrap(~Site, ncol = 1) +
@@ -74,4 +98,7 @@ ggplot(combined_temperature, aes(x = DateTime, y = Temp)) +
     panel.grid.minor.x = element_blank()   # removes minor vertical lines
   )
 
-ggsave("Temperature_reef.png", width = 8, height = 5, dpi = 300)
+# ggsave("Temperature_reef.png", width = 8, height = 5, dpi = 300)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
