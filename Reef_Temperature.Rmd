@@ -69,7 +69,7 @@ combined_temperature <- combined_temperature[!is.na(combined_temperature$DateTim
 
 You can also embed plots, for example:
 
-```{r temp_plots, echo=FALSE}
+```{r temp_plots, echo=TRUE}
 ggplot(combined_temperature, aes(x = DateTime, y = Temp)) +
   geom_point(size = 0.3) + 
   facet_wrap(~Site, ncol = 1) +
@@ -97,6 +97,8 @@ ggplot(combined_temperature, aes(x = DateTime, y = Temp)) +
     # panel.grid.major.x = element_blank(),  # removes major vertical lines
     panel.grid.minor.x = element_blank()   # removes minor vertical lines
   )
+
+
 
 # ggsave("Temperature_reef.png", width = 8, height = 5, dpi = 300)
 ```
